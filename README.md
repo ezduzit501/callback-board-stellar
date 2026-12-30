@@ -104,6 +104,9 @@ npm start
 npm ci --prefix scripts && node scripts/deploy-and-seed.mjs
 ```
 
+**Deploy from GitHub, no local setup:** open this repo's **Actions** tab, pick **Deploy to testnet**, press **Run workflow**. It runs `scripts/deploy-and-seed.mjs` on GitHub's machines with fresh throwaway testnet accounts and commits `deployments/testnet.json` and `web/deployment.json` back to `main`.
+
+
 The deploy script makes fresh friendbot-funded throwaway accounts, uploads `artifacts/callback_bounty.wasm`, seeds one fictional week that hits every state, and writes `deployments/testnet.json` and `web/deployment.json`. When `web/deployment.json` exists, the web board switches from simulation to live reads. It takes a few minutes because it waits past the 90 second demo window. The same thing runs from GitHub Actions: **Deploy to testnet** (`workflow_dispatch`).
 
 To rebuild the wasm yourself (needs stellar-cli 30+):
