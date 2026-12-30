@@ -222,3 +222,10 @@ test("embedded v1 proof matches proofs/v1-2026-12-29.json", async () => {
   const file = JSON.parse(await readFile(new URL("../proofs/v1-2026-12-29.json", import.meta.url), "utf8"));
   assert.deepEqual(V1_PROOF, file);
 });
+
+test("board shows the committed wasm hash", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { WASM_SHA256 } = await import("../web/proof-v1.js");
+  const sums = await readFile(new URL("../artifacts/SHA256SUMS", import.meta.url), "utf8");
+  assert.match(sums, new RegExp(`^${WASM_SHA256}  artifacts/callback_bounty.wasm$`, "m"));
+});

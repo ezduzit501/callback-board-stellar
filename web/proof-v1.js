@@ -1,3 +1,5 @@
+// Proof values shown on the board.
+//
 // The earlier v1 proof, made by the earlier version of this repo (a SHA-256
 // helper and a classic ManageData transaction, no Soroban contract).
 // Same values as proofs/v1-2026-12-29.json; test/sim.test.mjs checks they match.
@@ -10,3 +12,7 @@ export const V1_PROOF = {
   network: "Stellar testnet",
   personalDataOnChain: false,
 };
+
+// sha256 of artifacts/callback_bounty.wasm, the current contract build.
+// test/sim.test.mjs checks it against artifacts/SHA256SUMS.
+export const WASM_SHA256 = "cf91822057b5ea7666832f10655fb662e3ecf8b0150505faf30e9d64209b6620";

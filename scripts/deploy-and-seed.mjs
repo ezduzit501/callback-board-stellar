@@ -135,8 +135,9 @@ async function main() {
   const latest = await server.getLatestLedger();
   const protocol = Number(latest.protocolVersion);
   log(`testnet ledger ${latest.sequence}, protocol ${protocol}`);
+  // The committed wasm declares protocol 30 in its env meta (soroban-sdk 30).
   if (protocol < 30) {
-    log(`warning: the committed wasm is built with soroban-sdk 30; protocol ${protocol} may reject it`);
+    throw new Error(`testnet is on protocol ${protocol}; the committed wasm needs protocol 30 or later`);
   }
 
   const wasm = readFileSync(join(ROOT, WASM_FILE));

@@ -1,6 +1,6 @@
-# Callback Board on Stellar submission copy
+# Callback Board on Stellar: DoraHacks submission text
 
-Status: Submitted. DoraHacks build 57488
+DoraHacks build 57488. Stellar Hacks: Full Orbit.
 
 ## Name
 
@@ -8,58 +8,68 @@ Callback Board on Stellar
 
 ## Tagline
 
-Count the leak. Prove the callback.
+Count the leak. Pay the callback.
 
 ## Short description
 
-Callback Board estimates the monthly leak and anchors a daily callback log hash for accountability, without putting customer details on chain.
+A missed-call recovery bonus pool for home-service shops. The owner funds a weekly pool in a token. A Soroban contract pays techs automatically for verified fast callbacks and booked jobs.
+
+## Who it is for
+
+Small plumbing, HVAC and roofing shops. The owner is on a job, the phone rings out, and nobody is paid to call the customer back.
 
 ## Problem
 
-Owners do not know how many calls they miss or whether staff called back. The leak stays invisible, so it stays unfixed.
+A missed call to a service shop is often a job that goes to the next shop on the list. Owners have no simple, trusted way to reward staff for calling back fast. Bonus promises made in a group text get forgotten or argued about, so the incentive never sticks.
 
 ## Solution
 
-Callback Board estimates the monthly leak and anchors a daily callback log hash for accountability, without putting customer details on chain. Categories: leak-estimate, daily-callback-log, recovered-lead.
+The `callback-bounty` Soroban contract turns the bonus promise into code:
+
+1. The owner creates a board: token, reward per fast callback, bonus per booked job, callback window, and a dispatcher key that attests calls. The owner funds the pool. The contract holds the money.
+2. The dispatcher logs each missed call as a SHA-256 hash with ledger time. No phone number or name goes on chain.
+3. The dispatcher records the callback. Reached inside the window, the tech earns the reward. A booked job adds the bonus. Each call pays at most once per type.
+4. The tech signs their own claim. A short pool pays what it has and keeps the rest owed.
+5. The owner closes the period and can only withdraw money nobody is owed. Pausing stops the dispatcher, never a claim.
+
+The web board is a shop-floor screen: calls missed, recovered, fast, booked, pool left, a leak estimate, money earned per tech, a live callback queue with countdown bars, a callbacks feed, and a leak calculator.
 
 ## How Stellar is used
 
-The private record stays off chain. The app hashes subject ID, category, timestamp, and record text with SHA-256 (`src/receipt.js`), then anchors only that hash on Stellar testnet with a ManageData entry named `callback_board` and a hash memo (`src/demo-testnet.js`). A verifier recomputes the hash from the record the owner chooses to reveal. No personal data or document text is stored on chain. There is no Soroban contract in this build, and none is claimed.
+- Soroban contract in Rust (soroban-sdk 30.1.0): typed errors, events on every state change, `require_auth` per role, TTL bumps, checked math.
+- Stellar Asset Contract for the pool token. The demo issues a testnet-only asset, TESTUSD, worth nothing.
+- Soroban RPC simulation for read-only live reads in the web board.
+- Every seeded transaction links to stellar.expert.
 
 ## Proof
 
-- Network: Stellar testnet
-- Category: `leak-estimate`
-- Issued at: `2026-12-29T14:12:41.312Z`
-- Receipt hash: `71c84de9c1ad9547671dad8496c4fb6857196d8f2baa02ec77cedd905d0bf0ed`
-- Issuer: `GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE` (https://stellar.expert/explorer/testnet/account/GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE)
-- Transaction: `48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0` (https://stellar.expert/explorer/testnet/tx/48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0)
+- Testnet contract ID: pending deploy. The build sandbox could not reach testnet. `scripts/deploy-and-seed.mjs` (or the manual GitHub Action) deploys the committed wasm and writes every transaction hash to `deployments/testnet.json`.
+- Committed wasm and sha256: `artifacts/callback_bounty.wasm`, `artifacts/SHA256SUMS`.
+- Earlier v1 proof, made by the earlier version of this code (classic ManageData transaction, not a contract): `48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`, https://stellar.expert/explorer/testnet/tx/48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0. Kept in `proofs/v1-2026-12-29.json`.
 
-## Judge quickstart
+## How to run
 
 ```bash
-npm install
-npm test
-npm start
-# open http://localhost:4173
+cargo test        # 30 contract tests
+npm test          # 18 simulation tests
+npm start         # http://localhost:4173
+npm ci --prefix scripts && node scripts/deploy-and-seed.mjs   # deploy your own testnet copy
 ```
 
-Create a receipt hash on the page, paste it into the verify box, change one character in the record, and create again to see the mismatch. Then open the transaction link above. Note: `npm run demo` anchors a fresh hash from a new Friendbot-funded testnet account and overwrites `proof.json`, so verify the committed proof first.
-
-## 60 second video script
-
-0:00 to 0:10. "Count the leak. Prove the callback. Owners do not know how many calls they miss or whether staff called back. The leak stays invisible, so it stays unfixed."
-0:10 to 0:30. Show the page. Create a receipt hash. Point out the record text never leaves the browser in this step.
-0:30 to 0:45. Paste the hash into the verify box, change one character, create again, show the no match verdict.
-0:45 to 0:60. Open the Stellar Expert transaction. Show the hash memo and the `callback_board` entry. Close with the honest scope line below.
+Environment variables: none required.
 
 ## Honest scope
 
-Working testnet proof of concept built during Stellar Hacks: Full Orbit by James Hensley, Reclaimed Ventures. Production identity, sponsor countersignature, payments, telephony integration, and mainnet deployment are not claimed.
+- Real: the contract, 30 tests, committed wasm, deploy script, web board with a simulation that mirrors the contract rules.
+- Fictional: the shop, techs and calls.
+- Not built: phone system integration (the dispatcher is a plain Stellar key today), automated fraud checks on dispatcher attestations, wallet signing in the web board, mainnet.
+- No users, partners or traction are claimed.
+- Bonuses paid to staff may count as wages. Not legal, tax or payroll advice.
 
-## Still needed before submitting or updating
+## Repo
 
-- Public repo URL pasted into the submission form (no repo URL is recorded in this folder).
-- Live demo URL, or a clear note that judges run it locally with the quickstart above.
-- 60 second video recorded from the script above.
-- Logo from `public/logo.png` where present.
+https://github.com/ezduzit501/callback-board-stellar
+
+## Builder
+
+James Hensley, founder of Reclaimed Ventures LLC (SealReady and On Paper), Conway, Arkansas.

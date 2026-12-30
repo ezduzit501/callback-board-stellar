@@ -1,32 +1,19 @@
 # AGENTS.md: Callback Board on Stellar
 
-For judges and coding agents verifying this Stellar Hacks: Full Orbit submission.
-
-## How to run
+Commands for judges and coding agents. Environment variables: none required. Never add keys, seed phrases or secrets to this repo.
 
 ```bash
-npm install
-npm test
-npm start
-# open http://localhost:4173
+cargo test                          # 30 contract tests
+cargo clippy --all-targets -- -D warnings
+cargo fmt --all -- --check
+sha256sum -c artifacts/SHA256SUMS   # committed wasm
+npm test                            # 18 simulation tests (node --test)
+npm start                           # web board on http://localhost:4173
+npm ci --prefix scripts && node scripts/deploy-and-seed.mjs   # deploy your own testnet copy
 ```
 
-Optional and last, because it overwrites `proof.json`:
-
-```bash
-npm run demo
-```
-
-Environment variables: none required. Do not add secrets, seed phrases, or private keys to this repo or to any command you run from it. Testnet only, no real money.
-
-## Stellar proof
-
-No Soroban contract is claimed. Stellar testnet transaction `48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`, issuer `GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE`, receipt hash `71c84de9c1ad9547671dad8496c4fb6857196d8f2baa02ec77cedd905d0bf0ed`, in README.md and `proof.json`.
-
-## Honest limits
-
-Testnet proof of concept with a throwaway issuer, not a production identity. No mainnet, payments, telephony, office integration, or legal advice is claimed. No public live demo link and no YouTube or Vimeo video are claimed.
-
-## Video
-
-Demo videos are optional for this hackathon. No YouTube or Vimeo link is claimed in this repo unless the README lists one. Any `demo-60s.mp4` file in the repo root is a local demo file, not a hosted video link.
+- Contract: `contracts/callback-bounty/src/lib.rs`. Tests: `contracts/callback-bounty/src/test.rs`.
+- Web: `web/` is static. `web/sim.js` mirrors the contract rules. If `web/deployment.json` exists the board reads the live contract, read-only.
+- Testnet contract ID: pending deploy. The deploy script writes it to `deployments/testnet.json`.
+- `proofs/v1-2026-12-29.json` is the earlier v1 proof, made by the earlier version of the code (classic ManageData transaction, no contract).
+- Demo shop, techs and calls are fictional. Testnet only.

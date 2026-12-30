@@ -6,7 +6,7 @@
 // If it does not exist, the board runs a local simulation (web/sim.js) of the
 // same contract rules with a fictional shop.
 import * as sim from "./sim.js";
-import { V1_PROOF } from "./proof-v1.js";
+import { V1_PROOF, WASM_SHA256 } from "./proof-v1.js";
 
 const EXPLORER = "https://stellar.expert/explorer/testnet";
 const DEFAULT_RPC = "https://soroban-testnet.stellar.org";
@@ -431,7 +431,7 @@ function renderProof() {
         { class: "card" },
         el("h4", { text: "callback-bounty contract" }),
         el("p", { text: "Testnet contract ID: pending deploy. Run scripts/deploy-and-seed.mjs to deploy a copy and fill this card." }),
-        el("p", { text: "The release wasm and its sha256 are committed in artifacts/." }),
+        el("p", { text: `Committed release wasm: artifacts/callback_bounty.wasm, sha256 ${WASM_SHA256}.` }),
       ),
     );
   }

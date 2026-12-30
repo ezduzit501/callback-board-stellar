@@ -1,89 +1,176 @@
 # Callback Board on Stellar
 
-**Count the leak. Prove the callback.**
+**Count the leak. Pay the callback.**
 
-DoraHacks build 57488. Stellar testnet proof of concept, built during Stellar Hacks: Full Orbit by James Hensley, Reclaimed Ventures.
+A missed-call recovery bonus pool for home-service shops. The owner funds a weekly pool in a token. A Soroban contract pays techs automatically for verified fast callbacks and booked jobs.
 
-Built for small business owners who miss calls.
+DoraHacks build 57488, Stellar Hacks: Full Orbit.
+
+## Who it is for
+
+Small home-service shops: plumbers, HVAC, roofers, electricians. The owner is on a roof or under a sink. The phone rings out. Whoever is free could call the customer back, but nobody owns it and nobody gets paid for it.
 
 ## The problem
 
-Owners do not know how many calls they miss or whether staff called back. The leak stays invisible, so it stays unfixed.
+A missed call to a service shop is often a job that goes to the next shop on the list. Owners know they miss calls. They have no simple, trusted way to reward staff for calling back fast. Bonus promises made in a group text get forgotten, argued about, or paid late, so the incentive never sticks.
 
-## The build
+Callback Board makes the promise a contract:
 
-Callback Board estimates the monthly leak and anchors a daily callback log hash for accountability, without putting customer details on chain.
-
-Categories: leak-estimate, daily-callback-log, recovered-lead.
-
-## Judge quickstart (about a minute)
-
-```bash
-npm install
-npm test
-npm start
-# open http://localhost:4173
-```
-
-1. On the page, click **Create receipt hash**.
-2. Paste that hash into the verify box, change one character in the record text, and create again. The verdict flips to no match. That is the tamper check.
-3. Open the transaction link below and confirm the hash memo and the `callback_board` ManageData entry on Stellar testnet.
-
-Verify the committed proof first. `npm run demo` creates a fresh Friendbot-funded testnet account, anchors a new hash, and **overwrites `proof.json`**. Run it last, or copy `proof.json` first.
-
-## Stellar testnet proof
-
-Source: `proof.json` in this repo.
-
-| Field | Value |
-|---|---|
-| Network | Stellar testnet |
-| Category | `leak-estimate` |
-| Issued at | `2026-12-29T14:12:41.312Z` |
-| Receipt hash | `71c84de9c1ad9547671dad8496c4fb6857196d8f2baa02ec77cedd905d0bf0ed` |
-| Issuer | [`GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE`](https://stellar.expert/explorer/testnet/account/GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE) |
-| Transaction | [`48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`](https://stellar.expert/explorer/testnet/tx/48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0) |
-| Personal data on chain | None. Hash only. |
+- The reward rules are fixed when the board is created and readable by everyone.
+- The money sits in the contract, not in the owner's pocket.
+- A tech who calls back in time earns the reward the moment the callback is recorded, and pulls the money with their own signature.
+- The owner cannot take back money a tech already earned.
 
 ## How it works
 
-1. The private record stays off chain with its owner.
-2. The app creates a SHA-256 hash from subject ID, category, timestamp, and record text (`src/receipt.js`).
-3. `npm run demo` anchors that hash on Stellar testnet with ManageData (`callback_board`) and a hash memo (`src/demo-testnet.js`).
-4. A verifier recomputes the hash from the record the owner chooses to reveal, and compares it with the anchored hash.
+```mermaid
+sequenceDiagram
+    participant O as Owner
+    participant D as Dispatcher key<br/>(phone system or office)
+    participant C as callback-bounty<br/>Soroban contract
+    participant T as Tech
+    O->>C: create_board(token, reward, bonus, window, dispatcher)
+    O->>C: add_staff(tech), fund(amount)
+    Note over C: Pool holds the tokens
+    D->>C: log_missed(call_hash)
+    Note over C: Timestamp = ledger time.<br/>Only a SHA-256 hash, no phone number.
+    D->>C: callback(call_id, tech, reached)
+    Note over C: Reached inside the window:<br/>tech earns the reward
+    D->>C: booked(call_id)
+    Note over C: Tech earns the job bonus
+    T->>C: claim(board, tech)
+    C-->>T: Pays what it owes,<br/>or all it has if the pool is short
+    O->>C: close_period, withdraw(free money only)
+```
 
-There is no Soroban contract in this build. The anchor is a classic Stellar transaction. The demo key is a throwaway testnet key generated in memory and never saved or printed, so the issuer above proves the anchor happened, not a production identity.
+Rules the contract enforces:
 
-## What is on chain, and what is not
+- Each call pays at most one fast-callback reward and one booking bonus.
+- A callback that did not reach the customer counts as a try. The call stays open for another tech.
+- A callback after the window is recorded as recovered, with no reward. It can still earn the booking bonus.
+- Only techs on the owner's staff list can be credited. A removed tech keeps what they earned and can still claim it.
+- A claim on a short pool pays everything in the pool and keeps the rest owed. Nothing ever goes negative.
+- The owner can withdraw only after closing the period, and only the part of the pool nobody is owed.
+- A period cannot close while the last missed call can still earn a fast reward.
+- Pausing stops the dispatcher key. It never stops a tech from claiming.
+- The same call hash cannot be logged twice on one board.
 
-On chain: receipt hash, ManageData entry name, issuer account, transaction timestamp.
+## Contract API
 
-Never on chain: record text, names, addresses, amounts, or document contents.
+Contract: `contracts/callback-bounty` (crate `callback-bounty`, soroban-sdk 30.1.0).
 
-## Honest scope
+| Function | Who signs | Effect |
+|---|---|---|
+| `create_board(owner, dispatcher, token, name, reward, bonus, window_secs)` | owner | Opens a board, period 1 open. Reward above 0, bonus 0 or more, window 60 to 86400 s, name 1 to 64 bytes. Returns board id. |
+| `fund(board_id, amount)` | owner | Moves tokens from owner into the contract pool. Also used to top up. |
+| `add_staff(board_id, staff)` / `remove_staff(board_id, staff)` | owner | Manages the staff list (max 40 ever listed). |
+| `set_dispatcher(board_id, dispatcher)` | owner | Rotates the attesting key. |
+| `set_paused(board_id, paused)` | owner | Pauses or resumes dispatcher actions. |
+| `log_missed(board_id, call_hash)` | dispatcher | Logs a missed call at ledger time. Returns call id. |
+| `callback(call_id, staff, reached)` | dispatcher | Records a callback. Reached inside the window earns `reward`. |
+| `booked(call_id)` | dispatcher | Recovered call booked a job. The tech who called back earns `bonus`. |
+| `claim(board_id, staff)` | staff | Pays what is owed, or the whole pool if short. |
+| `close_period(board_id)` / `start_period(board_id)` | owner | Ends and starts a bonus period. |
+| `withdraw(board_id, amount)` | owner | Closed period only. Free money only (pool minus owed). |
+| `get_board`, `get_call`, `stats`, `staff_of`, `owed_to`, `list_staff`, `list_calls`, `board_count`, `call_count` | nobody | Reads. |
+| `leak(board_id, avg_job_value)` | nobody | Estimate: (missed minus reached) times the value you pass. Pure math. |
 
-Working testnet proof of concept. Production identity, sponsor countersignature, payments, telephony integration, and mainnet deployment are not claimed.
+Every state change emits an event: `board_created`, `funded`, `staff_added`, `staff_removed`, `dispatcher_set`, `paused`, `missed`, `attempt`, `recovered`, `booked`, `claimed`, `period_closed`, `period_started`, `withdrawn`. Errors are typed (`#[contracterror]`, 19 codes). All money math is checked for overflow. Persistent entries get TTL bumps on every touch.
 
-## Organizer checklist
+## Stellar tech used
 
-- Public repo with full source: this repo. App source is in `src/`, front end source is `public/index.html`, tests are in `test/`, and proof data is in `proof.json` and `SUBMISSION.md`.
-- Who it is for: small business owners who miss calls and need callback accountability.
-- How it works: see "How it works" above. Private record stays off chain, only its SHA-256 hash is anchored.
-- Stellar proof: no Soroban contract is claimed in this build. The Stellar testnet transaction is `48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`, issuer `GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE`, receipt hash `71c84de9c1ad9547671dad8496c4fb6857196d8f2baa02ec77cedd905d0bf0ed`, also in `proof.json` above.
-- Live link: no public live demo link is claimed for this repo. Run it locally with the command below.
-- Video: no YouTube or Vimeo link is claimed in this README, and no hosted demo video is claimed. Video is optional for this hackathon.
-- Unfinished or mocked: testnet proof of concept, throwaway Friendbot-funded issuer key generated in memory and never saved, so the issuer proves the anchor happened and is not a production identity. Production identity, sponsor countersignature, payments, telephony or office integration, legal advice where relevant, and mainnet deployment are not claimed. See "Honest scope" above.
+- **Soroban smart contract** in Rust, soroban-sdk 30.1.0, built to `wasm32v1-none`.
+- **Stellar Asset Contract** as the pool token. The demo issues a testnet-only asset, `TESTUSD`, from a throwaway key and wraps it in its asset contract. Any token with the standard token interface works the same way.
+- **`require_auth`** for each role: owner, dispatcher, tech. The tech signs their own claim.
+- **Contract events** for every state change, so a phone system, payroll export or dashboard can follow along.
+- **Soroban RPC** `simulateTransaction` for read-only calls from the web board. No wallet needed to watch.
+- **stellar.expert** links for every seeded transaction.
 
 ## How to run
 
-Environment variables: none required. No secrets are needed to run tests, serve the front end, or verify the committed proof. `npm run demo` creates a fresh throwaway testnet account, anchors a new hash, and overwrites `proof.json`, so verify the committed proof first and run demo last.
+Environment variables: none required. No keys or secrets are needed for anything below.
 
 ```bash
-npm install
-npm test
-npm start
-# open http://localhost:4173
+# Contract: 30 tests, including a smoke test against the committed wasm
+cargo test
 
-# Optional, last: anchor a fresh testnet proof and overwrite proof.json
-npm run demo
+# Web simulation logic: 18 tests
+npm test
+
+# Web board on http://localhost:4173
+npm start
+
+# Deploy your own copy to testnet and seed the fictional demo week
+npm ci --prefix scripts && node scripts/deploy-and-seed.mjs
 ```
+
+The deploy script makes fresh friendbot-funded throwaway accounts, uploads `artifacts/callback_bounty.wasm`, seeds one fictional week that hits every state, and writes `deployments/testnet.json` and `web/deployment.json`. When `web/deployment.json` exists, the web board switches from simulation to live reads. It takes a few minutes because it waits past the 90 second demo window. The same thing runs from GitHub Actions: **Deploy to testnet** (`workflow_dispatch`).
+
+To rebuild the wasm yourself (needs stellar-cli 30+):
+
+```bash
+stellar contract build
+sha256sum target/wasm32v1-none/release/callback_bounty.wasm   # compare with artifacts/SHA256SUMS
+```
+
+The hash matches when the Rust toolchain and stellar-cli versions match the ones used here. `cargo test` also runs a smoke test against the committed wasm bytes.
+
+## Testnet proof
+
+**Current contract (callback-bounty):** pending deploy. The build sandbox could not reach testnet, so no contract ID or transaction hash is claimed yet. Once `scripts/deploy-and-seed.mjs` runs, `deployments/testnet.json` holds the contract ID, wasm hash and every transaction hash with its stellar.expert link.
+
+Committed wasm: `artifacts/callback_bounty.wasm` (33,770 bytes, built with stellar-cli 30.1.0, env meta protocol 30), sha256 `cf91822057b5ea7666832f10655fb662e3ecf8b0150505faf30e9d64209b6620`.
+
+**Earlier v1 proof (made by the earlier version of this code, not by the current contract):** `proofs/v1-2026-12-29.json`. The v1 code hashed a fictional callback log with SHA-256 and anchored the hash with a classic ManageData transaction. No Soroban contract was involved.
+
+| Field | Value |
+|---|---|
+| Transaction | [`48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`](https://stellar.expert/explorer/testnet/tx/48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0) |
+| Issuer (throwaway testnet key) | [`GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE`](https://stellar.expert/explorer/testnet/account/GDNH74ADVQVKM25U4TFF7ANEOT775UV7MN3KRI7766GRMQE2TIQCCCTE) |
+| Hash | `71c84de9c1ad9547671dad8496c4fb6857196d8f2baa02ec77cedd905d0bf0ed` |
+| Time | 2026-12-29T14:12:41Z |
+
+## Honest scope
+
+Real and tested:
+
+- The `callback-bounty` contract, its 30 unit tests, and the committed release wasm.
+- The deploy and seed script. It passes `node --check` and its transactions build offline. It has not run against testnet from this build environment.
+- The web board's simulation, which runs the same rules as the contract (`web/sim.js`, 18 tests).
+
+Simulated or fictional:
+
+- The shop, techs and calls are fictional. No real customer data exists anywhere in this repo.
+- In simulation mode the clock is virtual and every button acts for the right role. No signatures are simulated.
+
+Not built yet:
+
+- No phone system integration. The dispatcher key is a plain Stellar account. In production it would be a signer behind a phone system webhook, so a call log, not a person, attests the callback.
+- The contract trusts the dispatcher. A dispatcher and a tech could collude on fake callbacks. The owner can pause the board and rotate the key, and every attestation is public, but there is no automated fraud check.
+- No wallet signing in the web board. It is read-only.
+- No mainnet deployment and no real users or partners.
+
+Paying staff bonuses can count as wages for tax and labor purposes. Not legal, tax or payroll advice.
+
+## Code map
+
+```
+contracts/callback-bounty/src/lib.rs    contract
+contracts/callback-bounty/src/test.rs   30 tests
+artifacts/                              release wasm + SHA256SUMS
+scripts/deploy-and-seed.mjs             testnet deploy + fictional demo week
+web/index.html, app.js, styles.css      shop-floor board (static, no build)
+web/sim.js                              contract rules as pure functions
+web/proof-v1.js                         v1 proof values for the board
+test/sim.test.mjs                       simulation tests
+proofs/v1-2026-12-29.json               earlier v1 proof (classic tx)
+.github/workflows/                      CI and manual testnet deploy
+```
+
+## Builder
+
+James Hensley, founder of Reclaimed Ventures LLC (SealReady and On Paper), Conway, Arkansas.
+
+## License
+
+MIT. See `LICENSE`.
