@@ -1,1 +1,13 @@
-{"dependencies": {"@stellar/stellar-sdk": "^13.3.0"}, "name": "callback-board-stellar", "scripts": {"demo": "node src/demo-testnet.js", "start": "python3 -m http.server 4173 --directory public", "test": "node --test"}, "type": "module", "version": "1.0.0"}
+{
+  "name": "callback-board-stellar",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Callback Board on Stellar: a missed-call recovery bonus pool that pays techs for fast callbacks",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "python3 -m http.server 4173 --directory web",
+    "deploy:testnet": "npm ci --prefix scripts && node scripts/deploy-and-seed.mjs"
+  }
+}

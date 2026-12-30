@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callback Board on Stellar: pay techs for fast callbacks</title>
+  <meta name="description" content="A missed-call recovery bonus pool for home-service shops. A Soroban contract pays techs for verified fast callbacks.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="hazard" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.png" alt="" width="44" height="44">
+      <div>
+        <h1>CALLBACK BOARD</h1>
+        <p class="tag">Count the leak. Pay the callback.</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="mode-pill" class="pill">LOADING</span>
+      <span id="clock" class="clock" aria-live="off">--:--</span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main>
+    <section class="shop" aria-labelledby="shop-name">
+      <div class="shop-head">
+        <h2 id="shop-name">Shop</h2>
+        <p id="shop-terms" class="terms"></p>
+      </div>
+
+      <div class="tiles" id="tiles">
+        <div class="tile tile-miss"><span class="k">MISSED</span><span class="v" id="t-missed">0</span><span class="s">this period</span></div>
+        <div class="tile tile-ok"><span class="k">RECOVERED</span><span class="v" id="t-recovered">0</span><span class="s" id="t-recovered-s">reached</span></div>
+        <div class="tile tile-fast"><span class="k">FAST</span><span class="v" id="t-fast">0</span><span class="s" id="t-fast-s">inside window</span></div>
+        <div class="tile tile-book"><span class="k">BOOKED</span><span class="v" id="t-booked">0</span><span class="s">jobs</span></div>
+        <div class="tile tile-pool"><span class="k">POOL LEFT</span><span class="v" id="t-pool">0</span><span class="s" id="t-pool-s">owed 0</span></div>
+        <div class="tile tile-leak"><span class="k">LEAK EST.</span><span class="v" id="t-leak">0</span><span class="s" id="t-leak-s">unrecovered calls</span></div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="queue-h">
+        <div class="panel-head">
+          <h3 id="queue-h">Callback queue</h3>
+          <span class="hint" id="queue-hint">Open calls. The bar is the time left to earn the fast reward.</span>
+        </div>
+        <ol id="queue" class="queue"></ol>
+        <div id="dispatch" class="dispatch sim-only">
+          <button class="btn btn-orange" id="ring">Ring a missed call</button>
+          <div class="clock-ctl" role="group" aria-label="Simulation clock">
+            <button class="btn" data-skip="60">+1 min</button>
+            <button class="btn" data-skip="300">+5 min</button>
+            <button class="btn" data-skip="900">+15 min</button>
+            <button class="btn" id="autoplay" aria-pressed="false">Run clock 30x</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="techs-h">
+        <div class="panel-head">
+          <h3 id="techs-h">Money earned per tech</h3>
+          <span class="hint">Earned on the contract. Claimed by the tech, never pushed.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="techs">
+            <thead>
+              <tr><th scope="col">Tech</th><th scope="col">Fast</th><th scope="col">Booked</th><th scope="col">Earned</th><th scope="col">Owed</th><th scope="col"><span class="sr">Action</span></th></tr>
+            </thead>
+            <tbody id="techs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="pool-h">
+        <div class="panel-head">
+          <h3 id="pool-h">Bonus pool</h3>
+          <span class="hint" id="period-label">Period 1, open</span>
+        </div>
+        <dl class="ledger" id="ledger"></dl>
+        <div class="owner sim-only" role="group" aria-label="Owner controls">
+          <button class="btn" id="topup">Top up 100</button>
+          <button class="btn" id="pause">Pause board</button>
+          <button class="btn" id="close">Close period</button>
+          <button class="btn" id="withdraw">Withdraw free money</button>
+          <button class="btn" id="next">Start next period</button>
+        </div>
+        <p class="fine">Withdraw only works on a closed period, and only for money nobody is owed. A pause stops the dispatcher, never a claim.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="feed-h">
+        <div class="panel-head">
+          <h3 id="feed-h">Callbacks feed</h3>
+          <span class="hint" id="feed-hint">Newest first. Each line is a contract event.</span>
+        </div>
+        <ol id="feed" class="feed"></ol>
+      </section>
+    </div>
+
+    <section class="panel calc" aria-labelledby="calc-h">
+      <div class="panel-head">
+        <h3 id="calc-h">Leak calculator</h3>
+        <span class="hint">Your numbers in, an estimate out. Not every missed call is a lost job.</span>
+      </div>
+      <form id="calc" class="calc-form">
+        <label>Missed calls per week <input type="number" name="missedPerWeek" min="0" step="1" value="20"></label>
+        <label>Reached by a callback (%) <input type="number" name="recoveredPct" min="0" max="100" value="40"></label>
+        <label>Reached inside the window (%) <input type="number" name="fastPct" min="0" max="100" value="60"></label>
+        <label>Reached calls that book (%) <input type="number" name="bookRatePct" min="0" max="100" value="35"></label>
+        <label>Average job value ($) <input type="number" name="avgJobValue" min="0" step="1" value="350"></label>
+        <label>Reward per fast callback ($) <input type="number" name="reward" min="0" step="1" value="15"></label>
+        <label>Bonus per booked job ($) <input type="number" name="bonus" min="0" step="1" value="40"></label>
+      </form>
+      <div class="calc-out" id="calc-out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-h">
+      <div class="panel-head"><h3 id="how-h">What runs on Stellar</h3></div>
+      <ol class="steps">
+        <li><b>Owner</b> opens a board on the <code>callback-bounty</code> Soroban contract and funds the pool in a token. The contract holds it.</li>
+        <li><b>Dispatcher key</b> (phone system or office manager) logs each missed call as a SHA-256 hash. No phone number or name on chain.</li>
+        <li><b>Dispatcher</b> records who called back and whether they reached the customer. Inside the window, the tech earns the reward. A booked job adds the bonus.</li>
+        <li><b>Tech</b> signs a claim and gets paid by the contract. A short pool pays what it has and keeps the rest owed.</li>
+        <li><b>Owner</b> closes the week and can only pull back money nobody is owed.</li>
+      </ol>
+      <div id="proof" class="proof"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by James Hensley, founder of Reclaimed Ventures LLC (SealReady and On Paper), Conway, Arkansas.</p>
+    <p>Demo shop, techs and calls are fictional. Testnet only. Not legal, tax or payroll advice: bonuses paid to staff may count as wages where you operate.</p>
+    <p><a href="https://github.com/ezduzit501/callback-board-stellar">Source on GitHub</a> · MIT license</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
