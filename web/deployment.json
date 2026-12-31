@@ -1,0 +1,258 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "protocolVersion": 30,
+  "sorobanSdk": "30.1.0",
+  "contractId": "CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6",
+  "contractUrl": "https://stellar.expert/explorer/testnet/contract/CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6",
+  "wasmFile": "artifacts/callback_bounty.wasm",
+  "wasmSha256": "cf91822057b5ea7666832f10655fb662e3ecf8b0150505faf30e9d64209b6620",
+  "token": {
+    "code": "TESTUSD",
+    "issuer": "GCZXLTQ7O5K5CYUTTRW5VFZENJOORUWEDCOYG2EWZ5FJK3XXXLERN3TT",
+    "contractId": "CDMBKSVCIMWJD64S2SRF55YNLIIECHSKUR2DGEEJBD2M3XPCDQI2MMMX",
+    "decimals": 7,
+    "note": "Testnet-only asset issued by a throwaway key in the deploy script. Worth nothing."
+  },
+  "boardId": 1,
+  "windowSecs": 90,
+  "deployedAt": "2026-12-31T14:55:54.585Z",
+  "demoAccounts": {
+    "owner": "GAQGLTHVG2CXUIVHQ44LYT7GTFEPEOSDT7HXCRZ6IN5JEJ7D6VGYK55U",
+    "dispatcher": "GCF7WHB6YVBI4OISJZCTGWYILGFSTLLLRNSZNRGR66KANCDUUUF7T5YS",
+    "staff": [
+      {
+        "name": "Rosa M. (fictional)",
+        "address": "GDJRBDELFKXUYJ764ECHTORZNGBNRHKHOFOIQKSYCDU3O7OR3HGU2OBM"
+      },
+      {
+        "name": "Dev K. (fictional)",
+        "address": "GCHSYCH3FVQVOHGAHV2JW654RYTRRPPID4ZZNWTH5UAY7TPIX7YNYTE6"
+      },
+      {
+        "name": "Tasha W. (fictional)",
+        "address": "GBYRUDDHYENCNP4KTMBIMBRF77WIDGYOWRA6SPIWKSBWAFLU4QQQ3XXJ"
+      }
+    ]
+  },
+  "demoCalls": {
+    "A": 1,
+    "B": 2,
+    "C": 3,
+    "D": 4,
+    "E": 5,
+    "F": 6
+  },
+  "transactions": [
+    {
+      "label": "trustline TESTUSD for owner",
+      "hash": "5ce93d05eab55c4df554aec1bcecbcc66a871afaf055ade307ff065bac13403b",
+      "url": "https://stellar.expert/explorer/testnet/tx/5ce93d05eab55c4df554aec1bcecbcc66a871afaf055ade307ff065bac13403b",
+      "ledger": 6540995
+    },
+    {
+      "label": "trustline TESTUSD for Rosa",
+      "hash": "03f2810dfce2ca22d3f41adb32e8cbec37824a1742031e722002ac6cbce19d25",
+      "url": "https://stellar.expert/explorer/testnet/tx/03f2810dfce2ca22d3f41adb32e8cbec37824a1742031e722002ac6cbce19d25",
+      "ledger": 6540996
+    },
+    {
+      "label": "trustline TESTUSD for Dev",
+      "hash": "925efe527572688404f6c3447415905779acd37546317456fca00497f7feb1fe",
+      "url": "https://stellar.expert/explorer/testnet/tx/925efe527572688404f6c3447415905779acd37546317456fca00497f7feb1fe",
+      "ledger": 6540997
+    },
+    {
+      "label": "trustline TESTUSD for Tasha",
+      "hash": "0a40e56c93714b24005400621bd3e0b717905076d6889d05279791988c4e0ce6",
+      "url": "https://stellar.expert/explorer/testnet/tx/0a40e56c93714b24005400621bd3e0b717905076d6889d05279791988c4e0ce6",
+      "ledger": 6540998
+    },
+    {
+      "label": "issue 1000 TESTUSD to owner",
+      "hash": "59d7b97e7cea5a2cb0d3fef0f5e75ca4ab51e22517257c3d77e799e9df60606e",
+      "url": "https://stellar.expert/explorer/testnet/tx/59d7b97e7cea5a2cb0d3fef0f5e75ca4ab51e22517257c3d77e799e9df60606e",
+      "ledger": 6540999
+    },
+    {
+      "label": "deploy TESTUSD asset contract",
+      "hash": "2b8bffab57163fc0c2d9db1046baaf9d36ad9e634e0b0de97c62e6038c198f15",
+      "url": "https://stellar.expert/explorer/testnet/tx/2b8bffab57163fc0c2d9db1046baaf9d36ad9e634e0b0de97c62e6038c198f15",
+      "ledger": 6541000
+    },
+    {
+      "label": "upload wasm",
+      "hash": "aecc8d2f7fd526a88574c5bc3d3f9877d809b30814c19a20466fcec4db1c8596",
+      "url": "https://stellar.expert/explorer/testnet/tx/aecc8d2f7fd526a88574c5bc3d3f9877d809b30814c19a20466fcec4db1c8596",
+      "ledger": 6541001
+    },
+    {
+      "label": "deploy callback-bounty contract",
+      "hash": "2cef72fb19a4ddc994b8797105372e875bdb1b96b896ba214c9532fb220dde75",
+      "url": "https://stellar.expert/explorer/testnet/tx/2cef72fb19a4ddc994b8797105372e875bdb1b96b896ba214c9532fb220dde75",
+      "ledger": 6541002
+    },
+    {
+      "label": "owner creates board: 5 TESTUSD per fast callback, 20 TESTUSD per booked job, 90s window",
+      "hash": "0d9908afeb11d32e8fa44c6ba1770b9d39ac7ed777c457ce4e45cb7ec5762121",
+      "url": "https://stellar.expert/explorer/testnet/tx/0d9908afeb11d32e8fa44c6ba1770b9d39ac7ed777c457ce4e45cb7ec5762121",
+      "ledger": 6541003
+    },
+    {
+      "label": "owner adds Rosa M. (fictional) to staff",
+      "hash": "6407a2a425343104e756ab6aa63b82dcdae5a33e1cff4b6862621c8a5ad982c6",
+      "url": "https://stellar.expert/explorer/testnet/tx/6407a2a425343104e756ab6aa63b82dcdae5a33e1cff4b6862621c8a5ad982c6",
+      "ledger": 6541004
+    },
+    {
+      "label": "owner adds Dev K. (fictional) to staff",
+      "hash": "3bb6b8eb6efe947830a8fa6d5411ab7f73b8543c5a1dbcd33fa4dc2ae9b09d6b",
+      "url": "https://stellar.expert/explorer/testnet/tx/3bb6b8eb6efe947830a8fa6d5411ab7f73b8543c5a1dbcd33fa4dc2ae9b09d6b",
+      "ledger": 6541005
+    },
+    {
+      "label": "owner adds Tasha W. (fictional) to staff",
+      "hash": "78e4ef4f0e8afb510fa95ee3eab641591d3a88c39fc1ef543b941ae424b40b3f",
+      "url": "https://stellar.expert/explorer/testnet/tx/78e4ef4f0e8afb510fa95ee3eab641591d3a88c39fc1ef543b941ae424b40b3f",
+      "ledger": 6541006
+    },
+    {
+      "label": "owner funds pool with 40 TESTUSD",
+      "hash": "e22a82adf2edc6b5bf58a3bffd8765b1a4be11f076fce9ff442c67e815465c78",
+      "url": "https://stellar.expert/explorer/testnet/tx/e22a82adf2edc6b5bf58a3bffd8765b1a4be11f076fce9ff442c67e815465c78",
+      "ledger": 6541007
+    },
+    {
+      "label": "dispatcher logs missed call A (hash only)",
+      "hash": "5298cb8d871eb458e9215dc156733690a35480c5dc2ea977cef1bae29080eaf0",
+      "url": "https://stellar.expert/explorer/testnet/tx/5298cb8d871eb458e9215dc156733690a35480c5dc2ea977cef1bae29080eaf0",
+      "ledger": 6541008
+    },
+    {
+      "label": "Rosa reaches call A inside the window: +5 TESTUSD",
+      "hash": "598ceaedc9e4e5d82c793db8b0afd64b553a7717fe205ffccd5b1fd1db25161d",
+      "url": "https://stellar.expert/explorer/testnet/tx/598ceaedc9e4e5d82c793db8b0afd64b553a7717fe205ffccd5b1fd1db25161d",
+      "ledger": 6541009
+    },
+    {
+      "label": "call A booked a job: 20 TESTUSD bonus to Rosa",
+      "hash": "eb2bdaded0c6cace78d3fbb0f7434dd6df415d854294c5020acb100ad8046e0b",
+      "url": "https://stellar.expert/explorer/testnet/tx/eb2bdaded0c6cace78d3fbb0f7434dd6df415d854294c5020acb100ad8046e0b",
+      "ledger": 6541010
+    },
+    {
+      "label": "dispatcher logs missed call B (hash only)",
+      "hash": "1c9822bd17d91fe8d380dab105e1f345ecaf4ba17f354ddd562f14b2b30838d6",
+      "url": "https://stellar.expert/explorer/testnet/tx/1c9822bd17d91fe8d380dab105e1f345ecaf4ba17f354ddd562f14b2b30838d6",
+      "ledger": 6541013
+    },
+    {
+      "label": "Dev tries call B, voicemail (counted, not paid)",
+      "hash": "912da0bb3f66c4584e8863aa7e2128f250ae6d77119f710b439548202e1a272b",
+      "url": "https://stellar.expert/explorer/testnet/tx/912da0bb3f66c4584e8863aa7e2128f250ae6d77119f710b439548202e1a272b",
+      "ledger": 6541014
+    },
+    {
+      "label": "Dev reaches call B inside the window: +5 TESTUSD",
+      "hash": "4fd8acd25ee8e2086ef03349983b1c8af4dc0e64e1198c3ecbfe4cf3314407d0",
+      "url": "https://stellar.expert/explorer/testnet/tx/4fd8acd25ee8e2086ef03349983b1c8af4dc0e64e1198c3ecbfe4cf3314407d0",
+      "ledger": 6541015
+    },
+    {
+      "label": "dispatcher logs missed call C (hash only)",
+      "hash": "69714c58083ad02a59ad045bf9c1f334cb2f633e7bdcd3a0b16b497877191819",
+      "url": "https://stellar.expert/explorer/testnet/tx/69714c58083ad02a59ad045bf9c1f334cb2f633e7bdcd3a0b16b497877191819",
+      "ledger": 6541016
+    },
+    {
+      "label": "Tasha reaches call C inside the window: +5 TESTUSD",
+      "hash": "50237437b87e0a891f3b613c40c35a79e33721bffd1d28fe9a399442f98f3b33",
+      "url": "https://stellar.expert/explorer/testnet/tx/50237437b87e0a891f3b613c40c35a79e33721bffd1d28fe9a399442f98f3b33",
+      "ledger": 6541017
+    },
+    {
+      "label": "call C booked a job: 20 TESTUSD bonus to Tasha",
+      "hash": "7a82cc2d5f11a0e486ea6bb105ba43514cba4469621c12437483b789d97d9e26",
+      "url": "https://stellar.expert/explorer/testnet/tx/7a82cc2d5f11a0e486ea6bb105ba43514cba4469621c12437483b789d97d9e26",
+      "ledger": 6541018
+    },
+    {
+      "label": "dispatcher logs missed call D (hash only)",
+      "hash": "fd421eaf1baeaaf03e0e46b2ea0d91736c551248e1c73caf3c6afd9660e7e19e",
+      "url": "https://stellar.expert/explorer/testnet/tx/fd421eaf1baeaaf03e0e46b2ea0d91736c551248e1c73caf3c6afd9660e7e19e",
+      "ledger": 6541019
+    },
+    {
+      "label": "dispatcher logs missed call E (hash only)",
+      "hash": "564e72616520dbca75c6d07f5988dc322a1995864e536dbbf7ff9e594af9985d",
+      "url": "https://stellar.expert/explorer/testnet/tx/564e72616520dbca75c6d07f5988dc322a1995864e536dbbf7ff9e594af9985d",
+      "ledger": 6541020
+    },
+    {
+      "label": "Rosa reaches call E after the window: recovered, no reward",
+      "hash": "015bb999ce7166dd355897508bd473f591726cfb6293d57a1a94163cecfcaa71",
+      "url": "https://stellar.expert/explorer/testnet/tx/015bb999ce7166dd355897508bd473f591726cfb6293d57a1a94163cecfcaa71",
+      "ledger": 6541044
+    },
+    {
+      "label": "Rosa claims 25 TESTUSD",
+      "hash": "93574319a109719cfb232db8c236b671fbf69464d7bd3a59fe05727feb8add9d",
+      "url": "https://stellar.expert/explorer/testnet/tx/93574319a109719cfb232db8c236b671fbf69464d7bd3a59fe05727feb8add9d",
+      "ledger": 6541045
+    },
+    {
+      "label": "Tasha claims, pool short: paid 15 TESTUSD, 10 still owed",
+      "hash": "bc3909cbb540031204f113eb8df8145cfb9dd1a21894efda19297625decd7fae",
+      "url": "https://stellar.expert/explorer/testnet/tx/bc3909cbb540031204f113eb8df8145cfb9dd1a21894efda19297625decd7fae",
+      "ledger": 6541047
+    },
+    {
+      "label": "owner tops up 30 TESTUSD",
+      "hash": "2e346e2539066d5f1a350aa1832044b74a30f25871209a08eb5d131c7d5abc42",
+      "url": "https://stellar.expert/explorer/testnet/tx/2e346e2539066d5f1a350aa1832044b74a30f25871209a08eb5d131c7d5abc42",
+      "ledger": 6541048
+    },
+    {
+      "label": "Tasha claims the remaining 10 TESTUSD",
+      "hash": "d40f1a60bca3619a4b5f673c6da8d7fef40170a02a3d99c2453871b914be3d7d",
+      "url": "https://stellar.expert/explorer/testnet/tx/d40f1a60bca3619a4b5f673c6da8d7fef40170a02a3d99c2453871b914be3d7d",
+      "ledger": 6541050
+    },
+    {
+      "label": "owner pauses the board",
+      "hash": "f9911655fc123b5af3575c15f6a9ccf5d4c6220ee44fca22674ff259347fd566",
+      "url": "https://stellar.expert/explorer/testnet/tx/f9911655fc123b5af3575c15f6a9ccf5d4c6220ee44fca22674ff259347fd566",
+      "ledger": 6541051
+    },
+    {
+      "label": "owner resumes the board",
+      "hash": "f911ee6c19e677d678bc22a7c3311832d650e2feda0594084330093dad7801db",
+      "url": "https://stellar.expert/explorer/testnet/tx/f911ee6c19e677d678bc22a7c3311832d650e2feda0594084330093dad7801db",
+      "ledger": 6541053
+    },
+    {
+      "label": "owner closes period 1",
+      "hash": "774c2e9eaf0a9c717c38ed57ce5103c99698c8b9ebbb95b5a997349f43d2c568",
+      "url": "https://stellar.expert/explorer/testnet/tx/774c2e9eaf0a9c717c38ed57ce5103c99698c8b9ebbb95b5a997349f43d2c568",
+      "ledger": 6541055
+    },
+    {
+      "label": "owner withdraws 15 free TESTUSD; Dev's 5 stays in the pool",
+      "hash": "9967403170fd55b3e78a5d3fd8baf3decacda043dd4b7413625ddcc50138f54b",
+      "url": "https://stellar.expert/explorer/testnet/tx/9967403170fd55b3e78a5d3fd8baf3decacda043dd4b7413625ddcc50138f54b",
+      "ledger": 6541056
+    },
+    {
+      "label": "owner starts period 2",
+      "hash": "029e98ff1d67db78e0cdc1b128e7bda0ddbd895c743ee53d5e7af7f66adf1940",
+      "url": "https://stellar.expert/explorer/testnet/tx/029e98ff1d67db78e0cdc1b128e7bda0ddbd895c743ee53d5e7af7f66adf1940",
+      "ledger": 6541057
+    },
+    {
+      "label": "dispatcher logs missed call F (hash only)",
+      "hash": "aa24b3869097108f7db1451253dcd1c5a408e6204647eb8898385ac39ff077ea",
+      "url": "https://stellar.expert/explorer/testnet/tx/aa24b3869097108f7db1451253dcd1c5a408e6204647eb8898385ac39ff077ea",
+      "ledger": 6541058
+    }
+  ]
+}
