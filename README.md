@@ -120,7 +120,12 @@ The hash matches when the Rust toolchain and stellar-cli versions match the ones
 
 ## Testnet proof
 
-**Current contract (callback-bounty):** pending deploy. The build sandbox could not reach testnet, so no contract ID or transaction hash is claimed yet. Once `scripts/deploy-and-seed.mjs` runs, `deployments/testnet.json` holds the contract ID, wasm hash and every transaction hash with its stellar.expert link.
+**`callback-bounty` is deployed on Stellar testnet** (December 31, 2026, protocol 30, by this repo's Deploy to testnet GitHub Action).
+
+- Contract ID: `CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6` ([stellar.expert](https://stellar.expert/explorer/testnet/contract/CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6))
+- Deploy transaction: `2cef72fb19a4ddc994b8797105372e875bdb1b96b896ba214c9532fb220dde75` ([stellar.expert](https://stellar.expert/explorer/testnet/tx/2cef72fb19a4ddc994b8797105372e875bdb1b96b896ba214c9532fb220dde75))
+- Wasm SHA-256 on chain: `cf91822057b5ea7666832f10655fb662e3ecf8b0150505faf30e9d64209b6620`, the same as `artifacts/SHA256SUMS`.
+- All 35 transactions (upload, deploy and demo seeding), each labeled with its explorer link: [`deployments/testnet.json`](deployments/testnet.json).
 
 Committed wasm: `artifacts/callback_bounty.wasm` (33,770 bytes, built with stellar-cli 30.1.0, env meta protocol 30), sha256 `cf91822057b5ea7666832f10655fb662e3ecf8b0150505faf30e9d64209b6620`.
 

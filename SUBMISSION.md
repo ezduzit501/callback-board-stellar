@@ -43,7 +43,7 @@ The web board is a shop-floor screen: calls missed, recovered, fast, booked, poo
 
 ## Proof
 
-- Testnet contract ID: pending deploy. The build sandbox could not reach testnet. `scripts/deploy-and-seed.mjs` (or the manual GitHub Action) deploys the committed wasm and writes every transaction hash to `deployments/testnet.json`.
+- `callback-bounty` contract ID: `CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6` (https://stellar.expert/explorer/testnet/contract/CCRIZKMIKVW6KF4BFNXU5PMWHFMMZZDR3ELNDCHGBIXEVZNGN7R2W6C6). Deploy transaction: `2cef72fb19a4ddc994b8797105372e875bdb1b96b896ba214c9532fb220dde75`. All 35 transactions are in `deployments/testnet.json`.
 - Committed wasm and sha256: `artifacts/callback_bounty.wasm`, `artifacts/SHA256SUMS`.
 - Earlier v1 proof, made by the earlier version of this code (classic ManageData transaction, not a contract): `48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0`, https://stellar.expert/explorer/testnet/tx/48915fb2b1d40db6e6eef86bb809dbf3509bb6759aa76912154908780fd2b1c0. Kept in `proofs/v1-2026-12-29.json`.
 
